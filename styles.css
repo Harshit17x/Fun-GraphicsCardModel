@@ -227,12 +227,62 @@ body {
   font-weight: 600;
 }
 
-/* Right: Quiet Icon Buttons */
+/* Right: GPU Switcher + Quiet Icon Buttons */
 .top-actions {
   pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+/* Segmented GPU Model Pill (RTX 4090 FE / RTX 5090 FE) */
+.gpu-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  margin-right: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}
+
+.gpu-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.gpu-seg-btn:hover {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+
+.gpu-seg-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.gpu-seg-btn.active::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nv-green);
+  box-shadow: 0 0 6px rgba(118, 185, 0, 0.85);
 }
 
 .icon-btn {
@@ -985,12 +1035,29 @@ body {
 }
 
 /* ---------------- Responsive ---------------- */
+@media (max-width: 1120px) {
+  .view-segmented-pill {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .view-segmented-pill::-webkit-scrollbar {
+    display: none;
+  }
+  .gpu-seg-btn {
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+}
+
 @media (max-width: 960px) {
   .brand-badge {
     display: none;
   }
+  .top-bar {
+    justify-content: space-between;
+  }
   .view-segmented-pill {
-    max-width: calc(100vw - 110px);
+    max-width: calc(100vw - 300px);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1004,6 +1071,17 @@ body {
     top: 12px;
     left: 12px;
     right: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .view-segmented-pill {
+    max-width: 100%;
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .top-actions {
+    margin-left: auto;
   }
   .part-card {
     top: auto;

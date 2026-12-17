@@ -137,6 +137,637 @@ function createCeilingGridTexture(T) {
   return tex;
 }
 
+// ---------------------------------------------------------------------------
+// Secondary Detail Textures (Bump / Roughness / Emissive / Environmental Props)
+// ---------------------------------------------------------------------------
+
+/**
+ * Raised-floor tile seam + speckle height map (paired with createFloorCanvasTexture).
+ */
+function createFloorBumpTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#8c8c8c";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Laminate micro texture
+  for (let i = 0; i < 5200; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const v = Math.random() > 0.5 ? 255 : 0;
+    ctx.fillStyle = `rgba(${v},${v},${v},0.05)`;
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  // Slightly uneven tile corners (raised-floor panels never sit perfectly flat)
+  [
+    [0, 0, 0.05],
+    [256, 0, -0.04],
+    [0, 256, -0.03],
+    [256, 256, 0.04],
+  ].forEach(([tx, ty, tone]) => {
+    ctx.fillStyle =
+      tone > 0 ? `rgba(255,255,255,${tone})` : `rgba(0,0,0,${-tone})`;
+    ctx.fillRect(tx + 3, ty + 3, 250, 250);
+  });
+
+  // Recessed 2x2 panel seams
+  ctx.strokeStyle = "#202020";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(0, 0, 512, 512);
+  ctx.beginPath();
+  ctx.moveTo(256, 0);
+  ctx.lineTo(256, 512);
+  ctx.moveTo(0, 256);
+  ctx.lineTo(512, 256);
+  ctx.stroke();
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.wrapS = T.RepeatWrapping;
+  tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(12, 28);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Raised-floor wear / polish variation roughness map.
+ */
+function createFloorRoughnessTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#a8a8a8";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Foot-traffic polish blotches and dull scuffs
+  for (let i = 0; i < 46; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const r = 22 + Math.random() * 70;
+    const dark = Math.random() > 0.5;
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(
+      0,
+      dark ? "rgba(70,70,70,0.30)" : "rgba(225,225,225,0.26)"
+    );
+    grad.addColorStop(1, "rgba(128,128,128,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  // Slightly rougher, dust-collecting seams
+  ctx.strokeStyle = "#e6e6e6";
+  ctx.lineWidth = 7;
+  ctx.strokeRect(0, 0, 512, 512);
+  ctx.beginPath();
+  ctx.moveTo(256, 0);
+  ctx.lineTo(256, 512);
+  ctx.moveTo(0, 256);
+  ctx.lineTo(512, 256);
+  ctx.stroke();
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.wrapS = T.RepeatWrapping;
+  tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(12, 28);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Perforated cold-aisle grille height map matching createAirGrateTexture.
+ */
+function createAirGrateBumpTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#b4b4b4";
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.fillStyle = "#161616";
+  for (let y = 10; y < 246; y += 12) {
+    for (let x = 10; x < 246; x += 28) {
+      ctx.fillRect(x, y, 20, 5);
+    }
+  }
+
+  // Raised brushed perimeter lip
+  ctx.strokeStyle = "#e8e8e8";
+  ctx.lineWidth = 7;
+  ctx.strokeRect(0, 0, 256, 256);
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.wrapS = T.RepeatWrapping;
+  tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(2, 28);
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Acoustic ceiling grid height map (T-bar grid recessed below tile faces).
+ */
+function createCeilingBumpTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#9a9a9a";
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Fissured mineral-fiber tile pinholes
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    ctx.fillStyle = Math.random() > 0.5 ? "rgba(40,40,40,0.22)" : "rgba(220,220,220,0.14)";
+    ctx.fillRect(x, y, 2, 2);
+  }
+
+  ctx.strokeStyle = "#161616";
+  ctx.lineWidth = 7;
+  for (let i = 0; i <= 512; i += 128) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i, 512);
+    ctx.moveTo(0, i);
+    ctx.lineTo(512, i);
+    ctx.stroke();
+  }
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.wrapS = T.RepeatWrapping;
+  tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(8, 20);
+  return tex;
+}
+
+/**
+ * Modular cleanroom wall panels: albedo, bump and roughness maps.
+ * Panels are 128px wide with a horizontal chair-rail reveal and fasteners.
+ */
+function createWallPanelTextures(T) {
+  if (typeof document === "undefined") return null;
+
+  function makeCanvas(paint) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    paint(ctx);
+    return canvas;
+  }
+
+  const albedo = makeCanvas((ctx) => {
+    ctx.fillStyle = "#39424f";
+    ctx.fillRect(0, 0, 512, 512);
+
+    // Subtle panel-to-panel tone variation
+    for (let px = 0; px < 4; px++) {
+      for (let py = 0; py < 2; py++) {
+        const shade = 0.92 + ((px * 7 + py * 13) % 5) * 0.035;
+        ctx.fillStyle = `rgba(${Math.round(70 * shade)},${Math.round(82 * shade)},${Math.round(98 * shade)},0.6)`;
+        ctx.fillRect(px * 128 + 2, py * 256 + 2, 124, 252);
+      }
+    }
+
+    // Fine vertical brushed-laminate grain
+    for (let i = 0; i < 2800; i++) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      ctx.fillStyle =
+        Math.random() > 0.5
+          ? "rgba(203,213,225,0.055)"
+          : "rgba(4,8,14,0.12)";
+      ctx.fillRect(x, y, 1.5, 3 + Math.random() * 12);
+    }
+
+    // Recessed panel seams
+    ctx.strokeStyle = "#131a22";
+    ctx.lineWidth = 4;
+    for (let x = 0; x <= 512; x += 128) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 512);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(512, 0);
+    ctx.moveTo(0, 256);
+    ctx.lineTo(512, 256);
+    ctx.stroke();
+
+    // Seam edge highlight
+    ctx.strokeStyle = "rgba(148,163,184,0.18)";
+    ctx.lineWidth = 1.5;
+    for (let x = 4; x <= 512; x += 128) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, 512);
+      ctx.stroke();
+    }
+
+    // Panel fasteners
+    ctx.fillStyle = "rgba(12,17,24,0.82)";
+    for (let x = 11; x < 512; x += 128) {
+      for (let y = 11; y < 512; y += 128) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Chair-rail reveal band
+    ctx.fillStyle = "rgba(9,13,19,0.6)";
+    ctx.fillRect(0, 380, 512, 8);
+    ctx.fillStyle = "rgba(148,163,184,0.14)";
+    ctx.fillRect(0, 388, 512, 2);
+  });
+
+  const bump = makeCanvas((ctx) => {
+    ctx.fillStyle = "#8a8a8a";
+    ctx.fillRect(0, 0, 512, 512);
+
+    for (let i = 0; i < 2400; i++) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const v = Math.random() > 0.5 ? 230 : 30;
+      ctx.fillStyle = `rgba(${v},${v},${v},0.10)`;
+      ctx.fillRect(x, y, 1.5, 6 + Math.random() * 12);
+    }
+
+    ctx.fillStyle = "#1c1c1c";
+    for (let x = 0; x <= 512; x += 128) ctx.fillRect(x - 2, 0, 4, 512);
+    ctx.fillRect(0, 0, 512, 4);
+    ctx.fillRect(0, 254, 512, 4);
+    ctx.fillRect(0, 380, 512, 8);
+
+    ctx.fillStyle = "#f0f0f0";
+    for (let x = 4; x <= 512; x += 128) ctx.fillRect(x, 0, 2, 512);
+  });
+
+  const rough = makeCanvas((ctx) => {
+    ctx.fillStyle = "#c4c4c4";
+    ctx.fillRect(0, 0, 512, 512);
+
+    for (let i = 0; i < 36; i++) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const r = 30 + Math.random() * 80;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+      grad.addColorStop(0, "rgba(90,90,90,0.22)");
+      grad.addColorStop(1, "rgba(196,196,196,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+
+    ctx.fillStyle = "#ececec";
+    for (let x = 0; x <= 512; x += 128) ctx.fillRect(x - 3, 0, 6, 512);
+    ctx.fillRect(0, 0, 512, 5);
+    ctx.fillRect(0, 253, 512, 5);
+    ctx.fillRect(0, 379, 512, 10);
+  });
+
+  const toTex = (canvas, srgb) => {
+    const tex = new T.CanvasTexture(canvas);
+    if (srgb) tex.colorSpace = T.SRGBColorSpace;
+    tex.wrapS = T.RepeatWrapping;
+    tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(10, 2);
+    tex.anisotropy = 4;
+    return tex;
+  };
+
+  return {
+    map: toTex(albedo, true),
+    bump: toTex(bump, false),
+    rough: toTex(rough, false),
+  };
+}
+
+/**
+ * Brushed metal micro-grain bump for rack side panels & cabinet frames.
+ */
+function createBrushedPanelBumpTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#8c8c8c";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) {
+    const y = Math.random() * 256;
+    const x = Math.random() * 256;
+    const v = Math.random() > 0.5 ? 235 : 40;
+    ctx.fillStyle = `rgba(${v},${v},${v},0.12)`;
+    ctx.fillRect(x, y, 20 + Math.random() * 90, 1);
+  }
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.wrapS = T.RepeatWrapping;
+  tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(2, 3);
+  return tex;
+}
+
+/**
+ * Emissive mask matching createDgxRackFaceTexture: only status LEDs, the
+ * NVIDIA-green badge block and dim silk-screen labels light up.
+ */
+function createDgxRackFaceEmissiveTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, 512, 1024);
+
+  const nodeH = 178;
+  const switchH = 46;
+  const unitGap = 8;
+  let y = 22;
+  let idx = 0;
+  while (y < 970) {
+    const isDgxNode = idx % 2 === 0;
+    const h = isDgxNode ? nodeH : switchH;
+    if (y + h > 1004) break;
+
+    if (isDgxNode) {
+      // Faint green edge light along the top of each DGX faceplate
+      ctx.fillStyle = "rgba(118,185,0,0.22)";
+      ctx.fillRect(30, y + 3, 452, 1.5);
+
+      // NVIDIA green status block
+      ctx.fillStyle = "#76b900";
+      ctx.fillRect(220, y + 40, 12, 12);
+
+      // Backlit silk-screen labels (dim cool white)
+      ctx.fillStyle = "rgba(190,205,220,0.5)";
+      ctx.font = "600 13px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText("DGX", 240, y + 51);
+      ctx.fillStyle = "rgba(148,163,184,0.45)";
+      ctx.font = "600 10px monospace";
+      ctx.fillText("H100", 218, y + 78);
+
+      // Status LED row
+      ctx.fillStyle = "#76b900";
+      ctx.fillRect(220, y + h - 66, 6, 4);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(232, y + h - 66, 6, 4);
+      ctx.fillRect(244, y + h - 66, 6, 4);
+      ctx.fillStyle = "rgba(148,163,184,0.35)";
+      ctx.font = "600 9px monospace";
+      ctx.fillText("POWER", 256, y + h - 62);
+
+      // Sparse drive-activity pips along the lower bezel
+      for (let p = 0; p < 6; p++) {
+        const active = (idx * 3 + p * 5) % 4 !== 0;
+        ctx.fillStyle = active ? "rgba(118,185,0,0.75)" : "rgba(56,189,248,0.35)";
+        ctx.fillRect(52 + p * 24, y + h - 22, 7, 2.5);
+        ctx.fillRect(300 + p * 24, y + h - 22, 7, 2.5);
+      }
+    } else {
+      // InfiniBand switch link LEDs + faint QSFP cage glints
+      ctx.fillStyle = "#76b900";
+      ctx.fillRect(404, y + 14, 8, 6);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(420, y + 14, 8, 6);
+      ctx.fillRect(436, y + 14, 8, 6);
+      ctx.fillStyle = "rgba(148,163,184,0.32)";
+      ctx.font = "600 10px monospace";
+      ctx.fillText("QM2", 452, y + 22);
+
+      for (let px = 52; px < 200; px += 38) {
+        ctx.fillStyle = "rgba(56,189,248,0.28)";
+        ctx.fillRect(px, y + 25, 5, 2);
+      }
+    }
+
+    y += h + unitGap;
+    idx++;
+  }
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Diagonal yellow/black vinyl wrap for safety bollards.
+ */
+function createBollardStripeTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#d9a80c";
+  ctx.fillRect(0, 0, 128, 128);
+
+  ctx.strokeStyle = "#16181c";
+  ctx.lineWidth = 22;
+  for (let x = -128; x < 256; x += 56) {
+    ctx.beginPath();
+    ctx.moveTo(x, 140);
+    ctx.lineTo(x + 140, -12);
+    ctx.stroke();
+  }
+
+  // Weathering scuffs
+  for (let i = 0; i < 120; i++) {
+    ctx.fillStyle = "rgba(10,12,16,0.22)";
+    ctx.fillRect(Math.random() * 128, Math.random() * 128, 3, 1);
+  }
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.wrapS = T.RepeatWrapping;
+  tex.wrapT = T.RepeatWrapping;
+  tex.repeat.set(3, 2);
+  return tex;
+}
+
+/**
+ * Louvered return-air grille panel mounted on the cleanroom side walls.
+ */
+function createWallVentTexture(T) {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#0d1218";
+  ctx.fillRect(0, 0, 256, 256);
+
+  // Horizontal louver blades with light catching the top edge
+  for (let y = 14; y < 248; y += 16) {
+    ctx.fillStyle = "#333e4c";
+    ctx.fillRect(12, y, 232, 8);
+    ctx.fillStyle = "rgba(180,198,218,0.4)";
+    ctx.fillRect(12, y, 232, 1.5);
+    ctx.fillStyle = "#04070b";
+    ctx.fillRect(12, y + 8, 232, 7);
+  }
+
+  ctx.strokeStyle = "#4a5666";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(5, 5, 246, 246);
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Corrugated DGX SuperPOD shipping crate printed carton face.
+ */
+function createCrateTexture(T, code = "A04") {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // Kraft corrugated board
+  ctx.fillStyle = "#b08d5c";
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 6) {
+    ctx.fillStyle = "rgba(60,40,16,0.10)";
+    ctx.fillRect(0, y, 512, 2);
+  }
+  for (let i = 0; i < 1400; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? "rgba(255,236,200,0.10)" : "rgba(40,26,10,0.12)";
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 6, 1.5);
+  }
+
+  // Packing tape across the flaps
+  ctx.fillStyle = "rgba(214,178,116,0.75)";
+  ctx.fillRect(0, 238, 512, 34);
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  ctx.fillRect(0, 240, 512, 3);
+
+  // Black corner edge protectors
+  ctx.fillStyle = "#1b1f25";
+  ctx.fillRect(0, 0, 16, 512);
+  ctx.fillRect(496, 0, 16, 512);
+  ctx.fillRect(0, 0, 512, 14);
+  ctx.fillRect(0, 498, 512, 14);
+
+  // NVIDIA green brand band
+  ctx.fillStyle = "#76b900";
+  ctx.fillRect(42, 58, 10, 108);
+  ctx.fillStyle = "#12161c";
+  ctx.font = "700 46px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("NVIDIA", 66, 100);
+  ctx.font = "600 26px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("DGX SuperPOD", 66, 138);
+  ctx.font = "500 14px monospace";
+  ctx.fillStyle = "#2f2618";
+  ctx.fillText("COMPUTE NODE · 8× H100 SXM · 640GB", 66, 160);
+
+  // White shipping label
+  ctx.fillStyle = "#f1efe8";
+  ctx.fillRect(310, 300, 168, 148);
+  ctx.strokeStyle = "#1b1f25";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(310, 300, 168, 148);
+  ctx.fillStyle = "#161a20";
+  ctx.font = "700 26px monospace";
+  ctx.fillText(`POD-A / ${code}`, 324, 336);
+  for (let b = 0; b < 26; b++) {
+    const w = 2 + ((b * 7 + code.charCodeAt(1)) % 5);
+    ctx.fillRect(322 + b * 5.6, 352, w, 44);
+  }
+  ctx.font = "600 12px monospace";
+  ctx.fillText("PALLET 04 · 186 KG", 324, 416);
+  ctx.fillText("KEEP DRY · THIS SIDE UP", 324, 434);
+
+  // Handling arrows + fragile mark
+  ctx.fillStyle = "#2a2013";
+  ctx.font = "700 18px monospace";
+  ctx.fillText("▲ ▲  THIS SIDE UP", 48, 404);
+  ctx.fillText("FRAGILE — PRECISION COMPUTE", 48, 440);
+  ctx.strokeStyle = "#2a2013";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(46, 318, 64, 64);
+  ctx.font = "700 40px monospace";
+  ctx.fillText("!", 72, 362);
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Small safety / wayfinding placard (fire point, eyewash, exit).
+ */
+function createSmallSafetySignTexture(T, title, sub, bg = "#b32020", accent = "#ffffff") {
+  if (typeof document === "undefined") return null;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 128);
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 240, 112);
+  ctx.fillStyle = accent;
+  ctx.textAlign = "center";
+  ctx.font = "700 42px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText(title, 128, 62);
+  ctx.font = "600 17px monospace";
+  ctx.fillText(sub, 128, 94);
+
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  return tex;
+}
+
 /**
  * Realistic DGX SuperPOD 42U Cabinet Front Faceplate Texture
  */
@@ -753,40 +1384,77 @@ function createPodPylonTexture(T) {
 // ---------------------------------------------------------------------------
 
 function createSharedMaterials(T) {
+  const floorBump = createFloorBumpTexture(T);
+  const floorRough = createFloorRoughnessTexture(T);
+  const grateBump = createAirGrateBumpTexture(T);
+  const ceilingBump = createCeilingBumpTexture(T);
+  const brushedBump = createBrushedPanelBumpTexture(T);
+  const wallTex = createWallPanelTextures(T);
+
+  // Clone a repeating texture with its own UV scale (cleanroom walls share
+  // one canvas but the long side walls and short end walls have different
+  // world-space panel counts).
+  const repeatClone = (tex, rx, ry) => {
+    if (!tex) return undefined;
+    const clone = tex.clone();
+    clone.repeat.set(rx, ry);
+    clone.needsUpdate = true;
+    return clone;
+  };
+
+  // Panels are 24 x 48 world units: 4 panels across x 2 down per 96x96 tile.
+  const wallMaterialFor = (rx, ry) =>
+    new T.MeshStandardMaterial({
+      color: wallTex ? 0xffffff : 0x3f4a58,
+      map: repeatClone(wallTex && wallTex.map, rx, ry),
+      bumpMap: repeatClone(wallTex && wallTex.bump, rx, ry),
+      bumpScale: 0.06,
+      roughnessMap: repeatClone(wallTex && wallTex.rough, rx, ry),
+      roughness: 0.84,
+      metalness: 0.1,
+      envMapIntensity: 0.5,
+    });
+
   return {
     floor: new T.MeshStandardMaterial({
       color: 0xffffff,
       map: createFloorCanvasTexture(T) || undefined,
-      roughness: 0.38,
+      bumpMap: floorBump || undefined,
+      bumpScale: 0.035,
+      roughnessMap: floorRough || undefined,
+      roughness: 0.68,
       metalness: 0.12,
-      envMapIntensity: 0.55,
+      envMapIntensity: 0.62,
     }),
 
     airGrate: new T.MeshStandardMaterial({
       color: 0xffffff,
       map: createAirGrateTexture(T) || undefined,
-      roughness: 0.44,
-      metalness: 0.55,
-      envMapIntensity: 0.55,
+      bumpMap: grateBump || undefined,
+      bumpScale: 0.055,
+      roughness: 0.42,
+      metalness: 0.58,
+      envMapIntensity: 0.62,
     }),
 
     ceiling: new T.MeshStandardMaterial({
       color: 0xffffff,
       map: createCeilingGridTexture(T) || undefined,
-      roughness: 0.85,
+      bumpMap: ceilingBump || undefined,
+      bumpScale: 0.045,
+      roughness: 0.88,
       metalness: 0.04,
     }),
 
-    wall: new T.MeshStandardMaterial({
-      color: 0x3f4a58,
-      roughness: 0.72,
-      metalness: 0.08,
-    }),
+    wall: wallMaterialFor(420 / 96, 92 / 96),
+    wallEnd: wallMaterialFor(140 / 96, 92 / 96),
 
     aluminumFrame: new T.MeshStandardMaterial({
       color: 0xbac4d0,
-      roughness: 0.28,
+      roughness: 0.3,
       metalness: 0.85,
+      bumpMap: brushedBump || undefined,
+      bumpScale: 0.015,
     }),
 
     containmentGlass: new T.MeshStandardMaterial({
@@ -802,16 +1470,23 @@ function createSharedMaterials(T) {
       color: 0x1a1e25,
       roughness: 0.42,
       metalness: 0.68,
+      bumpMap: brushedBump || undefined,
+      bumpScale: 0.022,
     }),
 
     rackPanel: new T.MeshStandardMaterial({
       color: 0x242a34,
       roughness: 0.44,
       metalness: 0.62,
+      bumpMap: brushedBump || undefined,
+      bumpScale: 0.03,
     }),
 
     rackFaceMap: new T.MeshStandardMaterial({
       map: createDgxRackFaceTexture(T) || undefined,
+      emissive: 0xffffff,
+      emissiveMap: createDgxRackFaceEmissiveTexture(T) || undefined,
+      emissiveIntensity: 0.6,
       roughness: 0.48,
       metalness: 0.52,
       envMapIntensity: 0.62,
@@ -855,6 +1530,8 @@ function createSharedMaterials(T) {
       color: 0x2a313d,
       roughness: 0.4,
       metalness: 0.68,
+      bumpMap: brushedBump || undefined,
+      bumpScale: 0.02,
     }),
 
     chassisFace: new T.MeshStandardMaterial({
@@ -911,6 +1588,8 @@ function createSharedMaterials(T) {
       color: 0x8b98a8,
       roughness: 0.38,
       metalness: 0.82,
+      bumpMap: brushedBump || undefined,
+      bumpScale: 0.02,
     }),
     cableYellow: new T.MeshStandardMaterial({ color: 0xd4a006, roughness: 0.48, metalness: 0.12 }),
     cableBlue: new T.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.48, metalness: 0.12 }),
@@ -919,8 +1598,10 @@ function createSharedMaterials(T) {
     markingStrip: new T.MeshBasicMaterial({ color: 0x7fa61c }),
     wallPilaster: new T.MeshStandardMaterial({
       color: 0x505d6d,
-      roughness: 0.62,
-      metalness: 0.12,
+      roughness: 0.58,
+      metalness: 0.18,
+      bumpMap: brushedBump || undefined,
+      bumpScale: 0.025,
     }),
     statusFrame: new T.MeshStandardMaterial({
       color: 0x11161d,
@@ -930,6 +1611,16 @@ function createSharedMaterials(T) {
     accentStrip: new T.MeshBasicMaterial({ color: 0x9bd426 }),
     dataMote: new T.MeshBasicMaterial({ color: 0xb6f23a }),
     statusBeacon: new T.MeshBasicMaterial({ color: 0x8fd21c }),
+
+    labDeck: new T.MeshStandardMaterial({
+      color: 0x1c2430,
+      bumpMap: repeatClone(floorBump, 6, 4),
+      bumpScale: 0.03,
+      roughnessMap: repeatClone(floorRough, 6, 4),
+      roughness: 0.62,
+      metalness: 0.26,
+      envMapIntensity: 0.68,
+    }),
   };
 }
 
@@ -1108,11 +1799,11 @@ export function createServerRoom(scene, options = {}) {
 
   // Containment Walls
   const endWallGeo = new T.PlaneGeometry(roomWidth, roomHeight);
-  const backWall = new T.Mesh(endWallGeo, materials.wall);
+  const backWall = new T.Mesh(endWallGeo, materials.wallEnd);
   backWall.position.set(0, roomHeight / 2, -roomLength / 2);
   roomGroup.add(backWall);
 
-  const frontWall = new T.Mesh(endWallGeo, materials.wall);
+  const frontWall = new T.Mesh(endWallGeo, materials.wallEnd);
   frontWall.rotation.y = Math.PI;
   frontWall.position.set(0, roomHeight / 2, roomLength / 2);
   roomGroup.add(frontWall);
@@ -1840,6 +2531,184 @@ export function createServerRoom(scene, options = {}) {
     detailGroup.add(aisleSign);
   }
 
+  // -------------------------------------------------------------------------
+  // 6b. Cleanroom Environmental Props (vents, placards, crates, bollards)
+  // -------------------------------------------------------------------------
+
+  // Louvered return-air grilles mounted on the cleanroom side walls
+  const ventTexture = createWallVentTexture(T);
+  if (ventTexture) {
+    const ventMat = new T.MeshStandardMaterial({
+      map: ventTexture,
+      roughness: 0.42,
+      metalness: 0.55,
+      envMapIntensity: 0.55,
+    });
+    const ventFrameGeo = new T.BoxGeometry(0.34, 8.8, 13.8);
+    const ventGeo = new T.PlaneGeometry(13.0, 8.0);
+    [-1, 1].forEach((side) => {
+      [-120, 0, 120].forEach((z) => {
+        const frame = new T.Mesh(ventFrameGeo, materials.statusFrame);
+        frame.position.set(side * (roomWidth * 0.5 - 0.18), 32, z);
+        detailGroup.add(frame);
+
+        const vent = new T.Mesh(ventGeo, ventMat);
+        vent.position.set(side * (roomWidth * 0.5 - 0.38), 32, z);
+        vent.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2;
+        detailGroup.add(vent);
+      });
+    });
+  }
+
+  // Illuminated facility safety / wayfinding placards on the side walls
+  function sideWallX(side, inset) {
+    return side * (roomWidth * 0.5 - inset);
+  }
+
+  const safetySigns = [
+    { side: -1, z: -80, title: "FIRE", sub: "EXTINGUISHER POINT", bg: "#b32020", accent: "#ffffff" },
+    { side: -1, z: 40, title: "EYE WASH", sub: "EMERGENCY STATION", bg: "#0b63b5", accent: "#ffffff" },
+    { side: -1, z: 80, title: "EXIT", sub: "AISLE 04 → LAB", bg: "#157347", accent: "#ffffff" },
+    { side: 1, z: -80, title: "DANGER", sub: "HIGH VOLTAGE 415V", bg: "#d9a80c", accent: "#16181c" },
+    { side: 1, z: -40, title: "SERVICE", sub: "AUTHORIZED ONLY", bg: "#1f4f7a", accent: "#ffffff" },
+    { side: 1, z: 40, title: "EXIT", sub: "AISLE 04 → LAB", bg: "#157347", accent: "#ffffff" },
+  ];
+  safetySigns.forEach((sign) => {
+    const texture = createSmallSafetySignTexture(
+      T,
+      sign.title,
+      sign.sub,
+      sign.bg,
+      sign.accent
+    );
+    if (!texture) return;
+
+    const backing = new T.Mesh(
+      new T.BoxGeometry(0.26, 4.0, 7.6),
+      materials.statusFrame
+    );
+    backing.position.set(sideWallX(sign.side, 0.15), 52, sign.z);
+    detailGroup.add(backing);
+
+    const placard = new T.Mesh(
+      new T.PlaneGeometry(7.2, 3.6),
+      new T.MeshBasicMaterial({ map: texture, fog: false })
+    );
+    placard.position.set(sideWallX(sign.side, 0.3), 52, sign.z);
+    placard.rotation.y = sign.side < 0 ? Math.PI / 2 : -Math.PI / 2;
+    detailGroup.add(placard);
+  });
+
+  // Palletized DGX SuperPOD shipping crates staged near the lab wing
+  const stagingWoodMat = new T.MeshStandardMaterial({
+    color: 0x8a6a45,
+    roughness: 0.86,
+    metalness: 0.02,
+  });
+  const stagingKraftMat = new T.MeshStandardMaterial({
+    color: 0xb08d5c,
+    roughness: 0.82,
+    metalness: 0.02,
+  });
+
+  function addStagingCrate(code, x, z, rotY, size) {
+    const w = (size && size.w) || 11;
+    const h = (size && size.h) || 9;
+    const d = (size && size.d) || 10;
+
+    const crateGroup = new T.Group();
+    crateGroup.position.set(x, 0, z);
+    crateGroup.rotation.y = rotY;
+    crateGroup.name = `StagingCrate_${code}`;
+
+    const pallet = new T.Mesh(
+      new T.BoxGeometry(w + 1.6, 0.9, d + 1.4),
+      stagingWoodMat
+    );
+    pallet.position.y = 0.45;
+    crateGroup.add(pallet);
+
+    [-1, 0, 1].forEach((slot) => {
+      const slat = new T.Mesh(
+        new T.BoxGeometry(w + 1.8, 0.22, 1.3),
+        stagingWoodMat
+      );
+      slat.position.set(0, 1.0, slot * ((d + 1.0) * 0.5 - 0.55));
+      crateGroup.add(slat);
+    });
+
+    const crateTex = createCrateTexture(T, code);
+    const printedMat = crateTex
+      ? new T.MeshStandardMaterial({
+          map: crateTex,
+          roughness: 0.8,
+          metalness: 0.02,
+        })
+      : stagingKraftMat;
+
+    const body = new T.Mesh(new T.BoxGeometry(w, h, d), [
+      printedMat,
+      printedMat,
+      stagingKraftMat,
+      stagingKraftMat,
+      printedMat,
+      printedMat,
+    ]);
+    body.position.y = 1.1 + h * 0.5;
+    crateGroup.add(body);
+
+    // Brushed metal inventory plate fixed to the crate's +X face
+    const tag = new T.Mesh(
+      new T.BoxGeometry(0.1, 1.4, 4.2),
+      materials.rackRail
+    );
+    tag.position.set(w * 0.5 + 0.04, 2.6, 0);
+    crateGroup.add(tag);
+
+    detailGroup.add(crateGroup);
+    return crateGroup;
+  }
+
+  addStagingCrate("A04", -59.0, 133.5, 0.12, { w: 11.5, h: 9.2, d: 10.5 });
+  addStagingCrate("B02", -58.4, 147.5, -0.06, { w: 10.2, h: 8.0, d: 9.6 });
+  addStagingCrate("A07", 59.0, 135.0, -0.12, { w: 11.5, h: 9.2, d: 10.5 });
+  addStagingCrate("B11", 58.4, 149.0, 0.08, { w: 10.2, h: 8.0, d: 9.6 });
+
+  // Hazard-striped protective bollards flanking the lab portal threshold
+  const bollardTexture = createBollardStripeTexture(T);
+  if (bollardTexture) {
+    const bollardMat = new T.MeshStandardMaterial({
+      map: bollardTexture,
+      roughness: 0.55,
+      metalness: 0.22,
+    });
+    const bollardCapMat = new T.MeshStandardMaterial({
+      color: 0x1a1e24,
+      roughness: 0.45,
+      metalness: 0.55,
+    });
+    const bollardGeo = new T.CylinderGeometry(0.85, 1.0, 8.2, 18);
+    const bollardBaseGeo = new T.CylinderGeometry(1.55, 1.7, 0.7, 18);
+    const bollardCapGeo = new T.CylinderGeometry(0.95, 0.95, 0.5, 18);
+
+    [-1, 1].forEach((side) => {
+      const bx = side * 19.8;
+      const bz = 131.2;
+
+      const post = new T.Mesh(bollardGeo, bollardMat);
+      post.position.set(bx, 4.2, bz);
+      detailGroup.add(post);
+
+      const base = new T.Mesh(bollardBaseGeo, bollardCapMat);
+      base.position.set(bx, 0.35, bz);
+      detailGroup.add(base);
+
+      const cap = new T.Mesh(bollardCapGeo, bollardCapMat);
+      cap.position.set(bx, 8.4, bz);
+      detailGroup.add(cap);
+    });
+  }
+
   // Animated fiber/data motes running along both overhead cable ladders
   const moteCount = 16;
   const moteInst = new T.InstancedMesh(
@@ -2047,12 +2916,7 @@ export function createServerRoom(scene, options = {}) {
   // Dark anti-static Lab Observation Deck floor covering Z = +126..+208
   const labDeck = new T.Mesh(
     new T.PlaneGeometry(roomWidth - 4, 82),
-    new T.MeshStandardMaterial({
-      color: 0x161c24,
-      roughness: 0.28,
-      metalness: 0.25,
-      envMapIntensity: 0.65,
-    })
+    materials.labDeck
   );
   labDeck.rotation.x = -Math.PI / 2;
   labDeck.position.set(0, 0.06, 167);

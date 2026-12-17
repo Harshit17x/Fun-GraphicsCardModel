@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { createServerRoom } from "./serverRoom.js?v=24";
-import { createRtx4090Card } from "./rtx4090Card.js?v=24";
+import { createServerRoom } from "./serverRoom.js?v=26";
+import { createRtx4090Card } from "./rtx4090Card.js?v=26";
+import { createRtx5090Card } from "./rtx5090Card.js?v=26";
 
 // ============================================================================
 // DOM Elements
@@ -28,6 +29,10 @@ const viewButtons = {
   tray: btnViewTray,
   gpu: btnViewGpu,
 };
+
+// GPU Model Switcher (RTX 4090 FE / RTX 5090 FE)
+const gpuSegButtons = document.querySelectorAll(".gpu-seg-btn");
+const brandTitleEl = document.querySelector("#brandTitle");
 
 // Player Walk Actions
 const btnWalkToAisle = document.querySelector("#btnWalkToAisle");
@@ -430,19 +435,16 @@ function createCardStudioLighting(targetGroup) {
   return lightRig;
 }
 
-// Build photorealistic RTX 4090 FE and mount to Hero Rack A04 4U compute sled
-const builtCard = createRtx4090Card({ RoundedBoxGeometry });
-const card = builtCard.card;
-partGroupByKey = builtCard.partGroupByKey;
-interactiveMeshes = builtCard.interactiveMeshes;
-groupTransformData = builtCard.groupTransformData;
+// Mutable active-card state. Models are built lazily and cached so swapping
+// between the RTX 4090 FE and RTX 5090 FE is instant after first build.
+let card = null;
+let activeGpuModelId = "rtx4090";
+let partData = null;
+const gpuBuildCache = new Map();
 
 const heroGpuMount = datacenter.getHeroGpuMount();
-heroGpuMount.group.add(card);
-card.position.set(0, 1.2, 0);
-card.rotation.set(0, 0, 0);
 
-// Attach dedicated focus spotlight to hero mount
+// Attach dedicated focus spotlight to hero mount (shared by every card model)
 createCardStudioLighting(heroGpuMount.group);
 
 function getPartKeyFromObject(obj) {
@@ -488,9 +490,9 @@ function resizeRenderer() {
 }
 
 // ============================================================================
-// Technical Specifications (Authentic RTX 4090 Data)
+// Technical Specifications (Authentic RTX 4090 FE Data)
 // ============================================================================
-const partData = {
+const rtx4090PartData = {
   frontShroud: {
     num: "Part 1",
     title: "Front Shroud & X-Frame",
@@ -591,6 +593,262 @@ const partData = {
     cooling: "Illuminated Side Branding & 12V Power Delivery",
   },
 };
+
+// ============================================================================
+// Technical Specifications (Authentic RTX 5090 FE Data)
+// ============================================================================
+const rtx5090PartData = {
+  frontShroud: {
+    num: "Part 1",
+    title: "Exoskeleton Front Shroud",
+    desc: "Machined dark gunmetal unibody with dual circular flow-through openings, chamfered silver streamliner inlays, and a sandblasted anodized finish sized to the 2-slot 304 × 137 mm footprint.",
+    material: "CNC-Machined Aluminum (Anodized Gunmetal & Silver)",
+    arch: "Dual Flow-Through Founders Edition Exoskeleton",
+    dims: "304 mm × 137 mm × 40 mm (2-Slot)",
+    cooling: "Front Intake Guide for Both Axial Fans",
+  },
+  frontFan: {
+    num: "Part 2",
+    title: "Twin Axial Flow-Through Fans",
+    desc: "Pair of 115mm 7-blade axial fans with swept aerodynamic blades, brushed-metal spinner caps and silver accent rings positioned over full through-card cutouts.",
+    material: "Glass-Fiber Reinforced PBT & Machined Aluminum Cap",
+    arch: "Dual Fluid Dynamic Bearing Brushless Motors",
+    dims: "2 × Ø 115 mm × 22 mm Depth",
+    cooling: "Pushes Air Straight Through the Fin Stack",
+  },
+  fanFrame: {
+    num: "Part 3",
+    title: "Twin-Bore Fan Frame",
+    desc: "Rigid internal structural frame with twin circular fan bores, white-lit inlet halos and mounting bosses that tie the front shroud and rear exhaust frame into one torsion box.",
+    material: "Die-Cast Magnesium-Aluminum Alloy",
+    arch: "Twin-Bore Structural Airflow Frame",
+    dims: "302 mm × 136 mm × 14 mm",
+    cooling: "Minimized Tip Leakage & Flow Turbulence",
+  },
+  heatsink: {
+    num: "Part 4",
+    title: "Vapor Chamber Heatsink",
+    desc: "Dense array of 112 thin anodized aluminum fins bonded to a nickel-plated vapor chamber and five sintered copper heat pipes spanning the full card length for flow-through cooling.",
+    material: "Stamped Aluminum Fins & Nickel-Plated Copper Vapor Chamber",
+    arch: "Vapor Chamber + 5 Heat Pipes (Flow-Through)",
+    dims: "280 mm × 130 mm × 34 mm",
+    cooling: "Engineered for 575W Total Board Power",
+  },
+  pcb: {
+    num: "Part 5",
+    title: "Compact V-Notched PCB",
+    desc: "14-layer PCB built around the NVIDIA GB202-300-A1 Blackwell die with 16 GDDR7 memory modules (32 GB, 512-bit) and 24 DrMOS power stages.",
+    material: "High-TG FR-4 Epoxy & 2oz Copper Traces",
+    arch: "Blackwell GB202 (21,760 CUDA Cores / 92.2B Transistors)",
+    dims: "215 mm × 128 mm × 1.8 mm (V-Notched)",
+    cooling: "Direct Vapor Chamber & Thermal Pad Contact",
+  },
+  thermalPlate: {
+    num: "Part 6",
+    title: "Die-Cast Thermal Midplate",
+    desc: "Precision structural aluminum midframe providing torsional anti-sag rigidity and dual-sided silicone thermal pads for GDDR7 memory and VRM power stages.",
+    material: "Die-Cast Aluminum with Silicone Thermal Pads",
+    arch: "Full-Board Stiffener & Heat Spreader",
+    dims: "235 mm × 132 mm × 4 mm",
+    cooling: "Spreads GDDR7 & VRM Heat Across the Midframe",
+  },
+  backplate: {
+    num: "Part 7",
+    title: "Flow-Through Backplate",
+    desc: "Anodized matte charcoal backplate with twin circular flow-through mesh vents, protective cross bars, machined trim rings and a central brushed-silver stiffening spine.",
+    material: "Anodized 6061-T6 Aluminum & Stainless Trim",
+    arch: "Dual Flow-Through Vent Backplate",
+    dims: "300 mm × 137 mm × 3.5 mm",
+    cooling: "Passive Back Radiation & Unobstructed Exhaust",
+  },
+  rearShroud: {
+    num: "Part 8",
+    title: "Rear Exhaust Frame",
+    desc: "Rear structural frame with a second flow accelerator impeller behind the left opening and a louvered exhaust grille over the right opening, exhausting air straight up through the card.",
+    material: "Anodized Gunmetal Aluminum & FDB Impeller",
+    arch: "Twin-Cutout Flow-Through Exhaust Architecture",
+    dims: "304 mm × 137 mm × 14 mm",
+    cooling: "Exhausts Heated Air Up & Out of the Chassis",
+  },
+  bracket: {
+    num: "I/O Ports",
+    title: "2-Slot Stainless I/O Bracket",
+    desc: "Slim two-slot stainless steel chassis mounting bracket with three DisplayPort 2.1b (UHBR20) outputs, one HDMI 2.1b port, and laser-cut exhaust vent slots.",
+    material: "Stamped Stainless Steel (AISI 304)",
+    arch: "Two-Slot Rigid Chassis Mount",
+    dims: "120 mm × 40 mm × 1.2 mm",
+    cooling: "Passive Ventilated Slot Exhaust",
+  },
+  pcie: {
+    num: "PCIe",
+    title: "PCIe 5.0 x16 Interface",
+    desc: "High-bandwidth 16-lane PCIe 5.0 interface with hard gold plated contacts supporting up to 128 GB/s bi-directional throughput.",
+    material: "FR-4 PCB with Hard Gold Electroplate",
+    arch: "PCI Express Gen 5.0 x16 Signaling",
+    dims: "89 mm × 11 mm × 1.6 mm",
+    cooling: "Direct Motherboard Bus Interface",
+  },
+  power: {
+    num: "Power",
+    title: "16-Pin 12V-2×6 Connector",
+    desc: "Side-mounted ATX 3.1 12V-2×6 power connector rated for 600W sustained delivery, paired with the white-illuminated GEFORCE RTX 5090 edge logo bar.",
+    material: "High-Temp Polyamide & Gold-Plated Terminals",
+    arch: "12 Power + 4 Sideband Sense Pins (600W)",
+    dims: "32 mm × 18 mm × 14 mm",
+    cooling: "Illuminated Edge Branding & 12V-2×6 Power Delivery",
+  },
+};
+
+// ============================================================================
+// GPU Model Registry & Hot-Swap Mounting
+// ============================================================================
+const GPU_MODELS = {
+  rtx4090: {
+    id: "rtx4090",
+    brandTitle: "RTX 4090",
+    docTitle: "NVIDIA DGX SuperPOD™ & RTX 4090 3D",
+    viewLabel: "RTX 4090",
+    partData: rtx4090PartData,
+    calloutLabels: {
+      frontShroud: "Front Shroud",
+      frontFan: "Axial Fan",
+      fanFrame: "Fan Frame",
+      heatsink: "Vapor Heatsink",
+      pcb: "PCB & AD102 Die",
+      thermalPlate: "Thermal Midplate",
+      backplate: "Backplate",
+      rearShroud: "Rear Shroud",
+    },
+    build: () => createRtx4090Card({ RoundedBoxGeometry }),
+  },
+  rtx5090: {
+    id: "rtx5090",
+    brandTitle: "RTX 5090",
+    docTitle: "NVIDIA DGX SuperPOD™ & RTX 5090 3D",
+    viewLabel: "RTX 5090",
+    partData: rtx5090PartData,
+    calloutLabels: {
+      frontShroud: "Front Shroud",
+      frontFan: "Twin Axial Fans",
+      fanFrame: "Fan Frame",
+      heatsink: "Vapor Heatsink",
+      pcb: "PCB & GB202 Die",
+      thermalPlate: "Thermal Midplate",
+      backplate: "Flow-Through Backplate",
+      rearShroud: "Exhaust Frame",
+    },
+    build: () => createRtx5090Card({ RoundedBoxGeometry }),
+  },
+};
+
+const CALLOUT_PART_NUM = {
+  frontShroud: 1,
+  frontFan: 2,
+  fanFrame: 3,
+  heatsink: 4,
+  pcb: 5,
+  thermalPlate: 6,
+  backplate: 7,
+  rearShroud: 8,
+};
+
+function updateGpuUrl(modelId) {
+  const params = new URLSearchParams(window.location.search);
+  if (modelId === "rtx4090") {
+    params.delete("gpu");
+  } else {
+    params.set("gpu", modelId);
+  }
+  const qs = params.toString();
+  const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`;
+  window.history.replaceState(null, "", nextUrl);
+}
+
+function mountGpuModel(modelId, { updateUrl = true, switchToGpuView = false } = {}) {
+  const model = GPU_MODELS[modelId];
+  if (!model) return;
+  if (card && activeGpuModelId === modelId && card.parent === heroGpuMount.group) {
+    return;
+  }
+
+  let built = gpuBuildCache.get(modelId);
+  if (!built) {
+    built = model.build();
+    gpuBuildCache.set(modelId, built);
+  }
+
+  // Clean up focus/camera state tied to the outgoing card before swapping
+  clearPartFocus();
+  hidePartInfo();
+  applyFocusMaterials(null);
+  if (card && card.parent) {
+    card.parent.remove(card);
+  }
+
+  card = built.card;
+  partGroupByKey = built.partGroupByKey;
+  interactiveMeshes = built.interactiveMeshes;
+  groupTransformData = built.groupTransformData;
+  partData = model.partData;
+  activeGpuModelId = modelId;
+
+  card.position.set(0, 1.2, 0);
+  card.rotation.set(0, 0, 0);
+  card.scale.setScalar(1);
+  heroGpuMount.group.add(card);
+  card.updateMatrixWorld(true);
+
+  partFocusProgressMap.clear();
+  hoveredPartKey = null;
+  cardShowcaseFactor = currentViewMode === "gpu" ? 1.0 : 0.0;
+
+  // Re-point 3D callout anchors and labels at the new card's part groups
+  calloutMap.forEach((item) => {
+    const partNum = CALLOUT_PART_NUM[item.key];
+    item.group = (partNum && card.userData[`part${partNum}`]) || partGroupByKey[item.key] || null;
+    item.cachedWidth = 0;
+    if (item.el && model.calloutLabels && model.calloutLabels[item.key]) {
+      const textEl = item.el.querySelector(".callout-text");
+      if (textEl) textEl.textContent = model.calloutLabels[item.key];
+    }
+    if (item.el) item.el.classList.remove("visible");
+    const leader = leaderElements.get(item.key);
+    if (leader) leader.g.style.display = "none";
+  });
+  calloutsWereActive = false;
+  updateLeaderHighlight();
+
+  // Sync HUD text, switcher state and deep-link URL
+  if (brandTitleEl) brandTitleEl.textContent = model.brandTitle;
+  document.title = model.docTitle;
+  if (btnViewGpu) {
+    btnViewGpu.textContent = model.viewLabel;
+    btnViewGpu.title = `${model.viewLabel} 3D Explode (7)`;
+  }
+  gpuSegButtons.forEach((btn) => {
+    const isActive = btn.dataset.gpu === modelId;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+  });
+  if (updateUrl) updateGpuUrl(modelId);
+
+  if (switchToGpuView && currentViewMode !== "gpu") {
+    switchViewMode("gpu");
+  }
+}
+
+// GPU switcher segmented pill
+gpuSegButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const id = btn.dataset.gpu;
+    if (!id) return;
+    if (id === activeGpuModelId && card) {
+      if (currentViewMode !== "gpu") switchViewMode("gpu");
+      return;
+    }
+    mountGpuModel(id, { switchToGpuView: true });
+  });
+});
 
 function showPartInfo(key) {
   const data = partData[key];
@@ -1050,15 +1308,16 @@ function resetCamera() {
 const svgLayer = document.getElementById("callout-lines");
 const leaderElements = new Map();
 
+// Note: `group` anchors are populated by mountGpuModel() for the active card.
 const calloutMap = [
-  { id: "tagFrontShroud", key: "frontShroud", group: card.userData.part1, localOffset: [-2.0, 0.35, 0.0], flank: "right" },
-  { id: "tagFrontFan", key: "frontFan", group: card.userData.part2, localOffset: [0.0, 0.3, 0.0], flank: "right" },
-  { id: "tagFanFrame", key: "fanFrame", group: card.userData.part3, localOffset: [1.2, 0.25, 0.6], flank: "right" },
-  { id: "tagHeatsink", key: "heatsink", group: card.userData.part4, localOffset: [0.0, 0.35, 0.6], flank: "right" },
-  { id: "tagPcb", key: "pcb", group: card.userData.part5, localOffset: [-2.45, 0.22, 0.0], flank: "left" },
-  { id: "tagThermalPlate", key: "thermalPlate", group: card.userData.part6, localOffset: [1.6, 0.15, -0.4], flank: "left" },
-  { id: "tagBackplate", key: "backplate", group: card.userData.part7, localOffset: [0.0, -0.2, 0.0], flank: "left" },
-  { id: "tagRearShroud", key: "rearShroud", group: card.userData.part8, localOffset: [-2.45, -0.3, 0.0], flank: "left" },
+  { id: "tagFrontShroud", key: "frontShroud", group: null, localOffset: [-2.0, 0.35, 0.0], flank: "right" },
+  { id: "tagFrontFan", key: "frontFan", group: null, localOffset: [0.0, 0.3, 0.0], flank: "right" },
+  { id: "tagFanFrame", key: "fanFrame", group: null, localOffset: [1.2, 0.25, 0.6], flank: "right" },
+  { id: "tagHeatsink", key: "heatsink", group: null, localOffset: [0.0, 0.35, 0.6], flank: "right" },
+  { id: "tagPcb", key: "pcb", group: null, localOffset: [-2.45, 0.22, 0.0], flank: "left" },
+  { id: "tagThermalPlate", key: "thermalPlate", group: null, localOffset: [1.6, 0.15, -0.4], flank: "left" },
+  { id: "tagBackplate", key: "backplate", group: null, localOffset: [0.0, -0.2, 0.0], flank: "left" },
+  { id: "tagRearShroud", key: "rearShroud", group: null, localOffset: [-2.45, -0.3, 0.0], flank: "left" },
 ];
 
 let hoveredPartKey = null;
@@ -1385,7 +1644,7 @@ function animate() {
     }
   }
 
-  // 4. Smoothly lift & present the RTX 4090 out of the tray toward the viewer in GPU mode
+  // 4. Smoothly lift & present the active GPU out of the tray toward the viewer in GPU mode
   const targetShowcase = currentViewMode === "gpu" ? 1.0 : 0.0;
   cardShowcaseFactor += (targetShowcase - cardShowcaseFactor) * Math.min(1, delta * 5.5);
 
@@ -1403,12 +1662,24 @@ function animate() {
   const showcaseScale = THREE.MathUtils.lerp(1.0, 1.24, cardShowcaseFactor);
   card.scale.setScalar(showcaseScale);
 
-  // 5. Front Intake Fan and Rear Exhaust Fan dynamic rotation
-  if (card.userData.part2 && card.userData.part2.userData.fan) {
-    card.userData.part2.userData.fan.userData.bladeGroup.rotation.y += 0.024;
+  // 5. Dynamic fan rotation
+  //    4090: single front intake fan + rear exhaust fan
+  //    5090: twin front flow-through intake fans + rear exhaust impeller
+  const part2Data = card && card.userData.part2 ? card.userData.part2.userData : null;
+  if (part2Data) {
+    if (Array.isArray(part2Data.fans)) {
+      part2Data.fans.forEach((fan) => {
+        if (fan && fan.userData && fan.userData.bladeGroup) {
+          fan.userData.bladeGroup.rotation.y += 0.024;
+        }
+      });
+    } else if (part2Data.fan && part2Data.fan.userData && part2Data.fan.userData.bladeGroup) {
+      part2Data.fan.userData.bladeGroup.rotation.y += 0.024;
+    }
   }
-  if (card.userData.part8 && card.userData.part8.userData.rearFan) {
-    card.userData.part8.userData.rearFan.userData.bladeGroup.rotation.y -= 0.024;
+  const part8Data = card && card.userData.part8 ? card.userData.part8.userData : null;
+  if (part8Data && part8Data.rearFan && part8Data.rearFan.userData && part8Data.rearFan.userData.bladeGroup) {
+    part8Data.rearFan.userData.bladeGroup.rotation.y -= 0.024;
   }
 
   // 6. Adaptive resolution — protect frame rate on high-DPI / integrated GPUs
@@ -1690,6 +1961,14 @@ window.addEventListener("keydown", (e) => {
     if (btnSoundToggle) btnSoundToggle.click();
     return;
   }
+
+  // Swap GPU model: G (cycles RTX 4090 FE ↔ RTX 5090 FE)
+  if (e.key.toLowerCase() === "g") {
+    const order = Object.keys(GPU_MODELS);
+    const nextId = order[(order.indexOf(activeGpuModelId) + 1) % order.length];
+    mountGpuModel(nextId, { switchToGpuView: currentViewMode !== "gpu" });
+    return;
+  }
 });
 
 window.addEventListener("resize", resizeRenderer);
@@ -1701,6 +1980,12 @@ resizeRenderer();
 
 // Check URL Params for deep linking
 const urlParams = new URLSearchParams(window.location.search);
+
+// Select initial GPU model (?gpu=rtx5090 | ?gpu=5090, defaults to RTX 4090 FE)
+const requestedGpu = (urlParams.get("gpu") || "").toLowerCase();
+const initialGpuModelId = requestedGpu.includes("5090") ? "rtx5090" : "rtx4090";
+mountGpuModel(initialGpuModelId, { updateUrl: false });
+
 const initialView = urlParams.get("view");
 if (initialView === "exploded" || initialView === "gpu") {
   switchViewMode("gpu", true);
@@ -1750,5 +2035,15 @@ animate();
 // Development hook: allows camera/lighting inspection without shipping
 // debug UI. Only active when the page is loaded with ?debug=1.
 if (new URLSearchParams(window.location.search).has("debug")) {
-  window.__viewer = { scene, camera, controls, renderer, datacenter, THREE };
+  window.__viewer = {
+    scene,
+    camera,
+    controls,
+    renderer,
+    datacenter,
+    THREE,
+    mountGpuModel,
+    getActiveGpu: () => activeGpuModelId,
+    getCard: () => card,
+  };
 }

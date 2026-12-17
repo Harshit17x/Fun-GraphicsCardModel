@@ -2,7 +2,7 @@
 
   <img src="assets/nvidia-logo.svg" alt="NVIDIA GeForce RTX 4090" width="850"/>
 
-  # 🏢 NVIDIA DGX SuperPOD™ AI Datacenter & RTX 4090
+  # 🏢 NVIDIA DGX SuperPOD™ AI Datacenter & RTX 4090 / RTX 5090
   ### *Photorealistic 3D Digital Twin • Multi-Scale Facility Simulation • 8-Layer Hardware Teardown*
 
   [![Three.js](https://img.shields.io/badge/Three.js-r165-black?style=for-the-badge&logo=three.dot_js&logoColor=white)](https://threejs.org/)
@@ -14,7 +14,10 @@
   [![License](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
 
   <p align="center">
-    <strong>An interactive, high-fidelity 3D web application modeling an enterprise AI Supercomputing Datacenter and an ultra-detailed procedural NVIDIA GeForce RTX 4090 Founders Edition graphics card built with Three.js and WebGL 2.0.</strong>
+    <strong>An interactive, high-fidelity 3D web application modeling an enterprise AI Supercomputing Datacenter and two ultra-detailed procedural NVIDIA Founders Edition graphics cards — the GeForce RTX 4090 and the GeForce RTX 5090 — built with Three.js and WebGL 2.0.</strong>
+  </p>
+  <p align="center">
+    Switch between the <strong>RTX 4090</strong> and <strong>RTX 5090</strong> at any time from the top-bar toggle or with the <kbd>G</kbd> key, and explode either card into its layered engineering assemblies.
   </p>
 
 </div>
@@ -69,15 +72,25 @@
 - **Crystal-Clear Tempered Glass Doors**: Realistic transparency (`opacity: 0.24`, `roughness: 0.03`) allowing full inspection of internal server chassis and GPU arrays even when doors are closed.
 - **Overhead Cable Ladder Trays**: Suspended galvanized structural cable trays with instanced rungs carrying yellow and blue high-speed fiber-optic trunk conduits.
 - **Industrial Facility Equipment**: Integrated 3D models for **CDU (Coolant Distribution Unit)**, **CRAC (Computer Room Air Conditioning)**, and **PDU (Power Distribution Unit)** infrastructure.
+- **Layered Cleanroom Surface Detail**: Procedural albedo + bump + roughness maps on the raised floor, air-grate strip, ceiling grid, and modular wall panels (separate UV scaling for long side walls and end walls), plus micro-brushed bump detail on racks, chassis, cable trays, pilasters, and aluminum frames. Rack faces carry a dedicated emissive LED map so status indicators glow without washing out the panel artwork.
+- **Environmental Props**: Louvered return-air wall grilles, illuminated safety/wayfinding placards (fire, eye-wash, high-voltage, exit), palletized DGX SuperPOD shipping crates, hazard-striped protective bollards at the lab portal, and a textured anti-static lab deck.
 - **Procedural Datacenter Audio Synthesizer**: Built-in Web Audio API generator synthesizing a dual 60Hz/120.6Hz transformer hum, 30Hz sub-drone, and resonant 460Hz lowpass-filtered pink noise airflow with mute/unmute control.
 
 ### 🔬 2. NVIDIA GeForce RTX 4090 Founders Edition (Ada Lovelace Teardown)
-- **Real Teardown Proportions**: Modeled directly after physical engineering teardowns down to the chamfered titanium-champagne figure-8 perimeter frame.
+- **Real Teardown Proportions**: Modeled directly after physical engineering teardowns down to the chamfered titanium-champagne figure-8 perimeter frame, with a 304 × 137 mm 3-slot body and 12VHPWR connector.
+- **Lit PBR Materials**: Brushed champagne/gunmetal anodized finishes, matte black PCB, mirrored AD102 die, 12× Micron GDDR6X packages, VRM chokes/capacitors, and procedural PCB, VRAM, die, and fan-cap textures.
+- **96-Fin Instanced Heatsink**: Dense dark-anodized fin stack with 4 sintered copper heat pipes and a nickel-plated vapor chamber, rendered efficiently with `InstancedMesh`.
 - **8-Layer Exploded Engineering View**: Smooth real-time separation using vector lerp interpolation into 8 constituent assemblies.
 - **Dual Deconstruction Modes**: Toggle between **3D Stack (Layered Depth)** and **Linear Blueprint (Axial Breakdown)**.
-- **Dynamic 3D Screen-Projected Callouts**: Interactive badges with dynamic SVG leader lines tracking components in 3D world space.
-- **Technical Specification Drawer**: Interactive drawer displaying real-world material compositions, thermal specs, silicon dies, and clock dimensions.
-- **Counter-Rotating Dual Axial Fans**: 7-blade curved 120mm fluid-bearing front intake fan and counter-rotating rear exhaust fan.
+- **Dynamic 3D Screen-Projected Callouts**: Interactive badges with dynamic SVG leader lines tracking components in 3D world space — each card carries its own callout anchors, labels, and specification drawer (AD102 vs. GB202).
+- **Counter-Rotating Dual Axial Fans**: 7-blade curved fluid-bearing front intake fan and rear exhaust fan.
+
+### ⚡ 3. NVIDIA GeForce RTX 5090 Founders Edition (Blackwell Teardown)
+- **2-Slot Dual Flow-Through Chassis**: Modeled at the real 300 × 140 × 40 mm 2-slot proportions with rounded exoskeleton corners, silver inlay frame, and aligned front/rear flow-through openings so both 112mm-class impellers read clearly through the shroud.
+- **GB202-300 Details**: 750 mm² TSMC 4N die (92.2B transistors) on a compact V-notched PCB with 16× GDDR7 packages (32 GB, 512-bit), 170 SMs / 21,760 CUDA cores, 575 W TDP, and a 12V-2×6 power connector.
+- **5 Heat Pipes & Fin Stack**: Twin flow-through fin stack with 5 heat pipes and vapor chamber, 3× DisplayPort 2.1b + 1× HDMI 2.1b on the 2-slot I/O bracket, and white-lit FE logo/inlet accents.
+- **Full Part Parity**: Uses the same 11-part exploded layout, focus targets, and interactive callouts as the RTX 4090, with per-model telemetry in the specification drawer.
+- **Instant Swapping**: Top-bar segmented control or <kbd>G</kbd> cycles cards without reloading; each builder is lazily instantiated once and cached.
 
 ---
 
@@ -116,12 +129,14 @@ When toggling the **Exploded View**, the card separates into its precision-engin
 | **1** | **Front Shroud & Figure-8 Frame** | Extruded titanium-champagne anodized aluminum hourglass frame with matte charcoal inner plate, laser-engraved typography, and cooling fin wedges. | Displaces upward (`+Y, +Z`) |
 | **2** | **Axial Intake Fan** | 120mm fluid-dynamic bearing fan with 7 curved swept-profile blades, counter-rotating airflow aerodynamics, and central metallic hub. | Displaces upward (`+Y`) |
 | **3** | **Cast Inner Fan Frame** | Die-cast aluminum structural perimeter skeleton with integrated vibration-dampening mounting lugs. | Floats between fan & heatsink |
-| **4** | **Heatsink & Heat Pipes** | 76-fin dark anodized radiator stack rendered in 1 draw call via `InstancedMesh` with 4 looping sintered copper heat pipes and mirror nickel-plated vapor chamber. | Displaces upward (`+Y`) |
+| **4** | **Heatsink & Heat Pipes** | 96-fin dark anodized radiator stack rendered in 1 draw call via `InstancedMesh` with 4 looping sintered copper heat pipes and mirror nickel-plated vapor chamber. | Displaces upward (`+Y`) |
 | **5** | **Custom V-Notch PCB & AD102 Die** | Matte-black PCB with real FE notch shape, mirror AD102 silicon core, 12 Micron 2GB GDDR6X VRAM modules (24 GB total), LR22 VRM power chokes, and SMD capacitors. | Centers on baseline (`0, 0, 0`) |
 | **6** | **Die-Cast Thermal Midplate** | Perimeter structural stiffener with laser-cut blue silicone thermal pads for memory modules and DrMOS power stages. | Displaces downward (`-Y`) |
 | **7** | **Anodized Backplate & X-Bracket** | Aerospace-grade alloy backplate with airflow cutouts, spring-loaded retention X-bracket, and laser-etched GeForce RTX branding. | Displaces downward (`-Y, -Z`) |
 | **8** | **Rear Shroud & Exhaust Fan** | Flow-through rear exhaust system drawing heat directly across the heatsink and venting through the chassis. | Displaces downward (`-Y, -Z`) |
 | **EXT** | **I/O Bracket & Connectors** | Triple-slot brushed stainless steel bracket with 3× DisplayPort 1.4a, 1× HDMI 2.1, gold PCIe 4.0 x16 interface, and 16-pin 12VHPWR auxiliary power header. | Displaces outward (`-X, -Z`) |
+
+> **RTX 5090 FE**: the same 8-part + EXT layout is preserved, but every assembly is rebuilt to Blackwell geometry — 2-slot rounded exoskeleton with dual flow-through vents, twin front impellers and a rear exhaust fan, a lower fin stack with 5 heat pipes, 16 GDDR7 modules flanking the GB202 die, a 2-slot bracket with 3× DisplayPort 2.1b + HDMI 2.1b, and a 12V-2×6 header. Switch cards at any time to inspect the 5090's callouts and GB202 specifications.
 
 ---
 
@@ -137,11 +152,12 @@ When toggling the **Exploded View**, the card separates into its precision-engin
 | <kbd>4</kbd> | **Facility Aisle View** | Switch to wide macro datacenter corridor perspective |
 | <kbd>5</kbd> | **Server Rack View** | Focus camera on Hero Cabinet A04 |
 | <kbd>6</kbd> | **GPU Blade View** | Inspect slide-out 4U 8× GPU compute sled |
-| <kbd>7</kbd> | **GPU Explode View** | Enter macro mode for RTX 4090 8-layer deconstruction |
+| <kbd>7</kbd> | **GPU View** | Enter macro mode for the active card (RTX 4090 or RTX 5090) |
+| <kbd>G</kbd> | **Swap Graphics Card** | Cycle the active GPU model (RTX 4090 ↔ RTX 5090), also available via the top-bar toggle |
 | <kbd>D</kbd> | **Toggle Rack Door** | Smoothly pivot glass rack door open / closed (0°–95°) |
 | <kbd>T</kbd> | **Toggle Compute Tray** | Telescopically slide the 4U compute sled in / out |
 | <kbd>S</kbd> | **Toggle Audio Hum** | Mute / unmute procedural Web Audio datacenter hum |
-| <kbd>Space</kbd> / <kbd>E</kbd> | **Toggle Explode View** | Separate / re-assemble all 8 GPU engineering layers |
+| <kbd>Space</kbd> / <kbd>E</kbd> | **Toggle Explode View** | Separate / re-assemble all 8 GPU engineering layers of the active card |
 | <kbd>M</kbd> | **Switch Explode Mode** | Toggle between **3D Stack** and **Linear Blueprint** modes |
 | <kbd>Esc</kbd> | **Exit Focus** | Clear component isolation and return to current overview |
 | <kbd>O</kbd> | **Toggle Auto-Orbit** | Continuous 360° product turntable showcase |
@@ -163,7 +179,7 @@ When toggling the **Exploded View**, the card separates into its precision-engin
 └──────────────┼──────────────────────┼────────────────────────┼──────────┘
                ▼                      ▼                        ▼
      ┌───────────────────┐  ┌───────────────────┐  ┌──────────────────────┐
-     │ 3D Datacenter     │  │ RTX 4090 Model    │  │ Audio Engine         │
+     │ 3D Datacenter     │  │ RTX 4090 / 5090   │  │ Audio Engine         │
      │ - 42U Racks (x18) │  │ - 8 Assemblies    │  │ - 60Hz Primary Drone │
      │ - Instanced Fins  │  │ - Dynamic Explode │  │ - 120.6Hz Beat Tone  │
      │ - Reflective Tile │  │ - 3D SVG Badges   │  │ - Pink Noise Fan Hiss│
@@ -172,8 +188,9 @@ When toggling the **Exploded View**, the card separates into its precision-engin
 ```
 
 - **[Three.js (v0.165.0)](https://threejs.org/)**: Physically-based rendering (PBR), ACESFilmic tone mapping, shadow mapping, and hierarchical scene graph.
-- **Instanced Geometry (`InstancedMesh`)**: Renders all 76 cooling radiator fins and cable ladder rungs in single GPU draw calls.
-- **Procedural PBR Textures**: Zero heavy image textures; procedural canvas generators produce micro-brushed metals, tile seams, and gold contacts on-the-fly.
+- **Instanced Geometry (`InstancedMesh`)**: Renders cooling radiator fins (96 per card), pilasters, floor arrows, and cable ladder rungs in single GPU draw calls.
+- **Procedural PBR Textures**: Zero heavy image textures; procedural canvas generators produce albedo, bump, roughness, and emissive maps on-the-fly for brushed metals, cleanroom wall panels, raised floor tiles, louvers, safety placards, shipping cartons, PCB traces, silicon dies, and gold contacts.
+- **Lazy Model Registry**: `GPU_MODELS` plus a build cache in `main.js` instantiate each card once on demand and re-point callout anchors, HUD titles, spec drawers, and URL state when swapping.
 - **O(1) Interaction Proxies**: Server racks use invisible low-poly bounding hitboxes for raycasting, eliminating expensive mesh traversal and ensuring locked 60 FPS.
 - **Web Audio API**: Synthetic audio oscillators generate authentic 60Hz transformer rumble and airflow noise without external MP3/WAV assets.
 - **Modern ES Modules & Import Maps**: Zero build step, Webpack, or Bundler required. Runs natively in any modern browser!
@@ -186,9 +203,11 @@ When toggling the **Exploded View**, the card separates into its precision-engin
 graphic-card/
 ├── index.html            # Main HTML document: HUD, telemetry, view switcher & import map
 ├── styles.css            # Light-themed frosted glassmorphic UI, responsive layouts, badges
-├── main.js               # Application orchestrator, camera state machine, lighting, Web Audio
-├── serverRoom.js         # Architectural 3D datacenter room, 42U racks, doors & compute sleds
+├── main.js               # Application orchestrator, GPU model registry/switcher, camera states, audio
+├── serverRoom.js         # Architectural 3D datacenter room, 42U racks, doors, sleds, props & textures
+├── gpuCardHelpers.js     # Shared card toolkit: canvas textures, axial fan builder, screw rings
 ├── rtx4090Card.js        # High-fidelity procedural RTX 4090 Founders Edition 3D model
+├── rtx5090Card.js        # High-fidelity procedural RTX 5090 Founders Edition 3D model
 ├── assets/               # Graphical assets and GLTF facility models
 │   ├── nvidia-logo.svg           # High-resolution vector NVIDIA & RTX 4090 brand banner
 │   ├── architecture-diagram.svg  # 4-tier interactive multi-scale system architecture diagram
@@ -262,11 +281,15 @@ You can start the visualization directly into specific presentation configuratio
 
 | URL Parameter | Action |
 | :--- | :--- |
-| `http://localhost:4173/?view=facility` | Launches directly in the macro **Facility Aisle View**. |
-| `http://localhost:4173/?view=rack` | Launches focused on **Server Rack A04**. |
-| `http://localhost:4173/?view=tray` | Launches with the **4U GPU Sled** extended. |
-| `http://localhost:4173/?view=gpu` | Launches focused directly on the **RTX 4090**. |
-| `http://localhost:4173/?view=exploded` | Launches with the **RTX 4090 fully 100% exploded**. |
+| `?view=facility` | Launches directly in the macro **Facility Aisle View**. |
+| `?view=rack` | Launches focused on **Server Rack A04**. |
+| `?view=tray` | Launches with the **4U GPU Sled** extended. |
+| `?view=lab` | Launches in the **Computer Lab Observation Wing**. |
+| `?view=player` | Launches in **Third-Person Player Walk Mode**. |
+| `?view=gpu` | Launches focused on the active graphics card. |
+| `?view=exploded` | Launches with the active graphics card fully exploded. |
+| `?gpu=rtx5090` (or `?gpu=5090`) | Launches with the **RTX 5090 Founders Edition** active; omit or use `?gpu=rtx4090` for the **RTX 4090**. Works with `view`, e.g. `?view=exploded&gpu=5090`. |
+| `?debug=1` | Exposes `window.__viewer` with scene, camera, and GPU mount helpers for inspection. |
 
 ---
 

@@ -11,13 +11,13 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=24" />
+    <link rel="stylesheet" href="./styles.css?v=26" />
   </head>
   <body>
     <main
       id="scene-container"
       class="view-lab"
-      aria-label="NVIDIA DGX SuperPOD Datacenter, Computer Lab, and RTX 4090 3D Interactive Visualization"
+      aria-label="NVIDIA DGX SuperPOD Datacenter, Computer Lab, and RTX 4090 / RTX 5090 3D Interactive Visualization"
     >
       <!-- Minimal Studio Loader -->
       <div class="scene-loader" id="sceneLoader">
@@ -30,7 +30,7 @@
         <!-- Quiet Brand Wordmark (Left) -->
         <div class="brand-badge">
           <span class="brand-dot" aria-hidden="true"></span>
-          <span class="brand-title">RTX 4090</span>
+          <span class="brand-title" id="brandTitle">RTX 4090</span>
           <span class="brand-sep" aria-hidden="true">/</span>
           <span class="brand-subtitle">DGX SuperPOD</span>
         </div>
@@ -58,10 +58,31 @@
           <button id="btnViewGpu" class="seg-btn" data-view="gpu" title="RTX 4090 3D Explode (7)">
             RTX 4090
           </button>
+          <!-- label + tooltip update when the GPU model is swapped -->
         </nav>
 
         <!-- Minimal Icon Toggles (Right) -->
         <div class="top-actions">
+          <div class="gpu-switcher" id="gpuSwitcher" role="tablist" aria-label="Graphics Card Model (G to swap)">
+            <button
+              class="gpu-seg-btn active"
+              data-gpu="rtx4090"
+              role="tab"
+              aria-selected="true"
+              title="NVIDIA GeForce RTX 4090 Founders Edition (Ada Lovelace, 24 GB GDDR6X)"
+            >
+              RTX 4090
+            </button>
+            <button
+              class="gpu-seg-btn"
+              data-gpu="rtx5090"
+              role="tab"
+              aria-selected="false"
+              title="NVIDIA GeForce RTX 5090 Founders Edition (Blackwell, 32 GB GDDR7)"
+            >
+              RTX 5090
+            </button>
+          </div>
           <button
             id="btnSoundToggle"
             class="icon-btn"
@@ -301,6 +322,6 @@
         }
       }
     </script>
-    <script type="module" src="./main.js?v=24"></script>
+    <script type="module" src="./main.js?v=26"></script>
   </body>
 </html>
